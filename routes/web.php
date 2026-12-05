@@ -13,6 +13,8 @@ use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\KeluhanController;
 use App\Http\Controllers\Admin\KeluhanController as AdminKeluhanController;
 use App\Http\Controllers\Admin\GaleriController;
+use App\Http\Controllers\PembayaranIuranController;
+use App\Http\Controllers\Admin\PembayaranIuranController as AdminPembayaranIuranController;
 
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -34,6 +36,7 @@ Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1')
     ->name('login.process');
 
 Route::post('/logout', [AuthController::class, 'logout'])
@@ -50,10 +53,30 @@ Route::get('/template-surat', function () {
     return view('public.template-surat');
 })->name('template-surat');
 
+// Pembayaran iuran warga melalui QRIS.
+Route::get('/pembayaran-iuran', [PembayaranIuranController::class, 'index'])
+    ->name('pembayaran-iuran.index');
+
+Route::get('/pembayaran-iuran/{warga}', [PembayaranIuranController::class, 'show'])
+    ->name('pembayaran-iuran.show');
+
+Route::post('/pembayaran-iuran/{warga}', [PembayaranIuranController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('pembayaran-iuran.store');
 
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Verifikasi Pembayaran QRIS
+    Route::get('/verifikasi-pembayaran', [AdminPembayaranIuranController::class, 'index'])
+        ->name('pembayaran-iuran.index');
+
+    Route::patch('/verifikasi-pembayaran/{pembayaranIuran}/terima', [AdminPembayaranIuranController::class, 'terima'])
+        ->name('pembayaran-iuran.terima');
+
+    Route::patch('/verifikasi-pembayaran/{pembayaranIuran}/tolak', [AdminPembayaranIuranController::class, 'tolak'])
+        ->name('pembayaran-iuran.tolak');
 
     Route::resource('warga', WargaController::class);
 

@@ -18,17 +18,35 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        // Validasi input login
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+            ],
+            'password' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.max' => 'Email maksimal 255 karakter.',
+            'password.required' => 'Password wajib diisi.',
+            'password.max' => 'Password maksimal 255 karakter.',
         ]);
 
+        // Proses autentikasi
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('admin.dashboard'));
         }
 
+        // Jika login gagal
         return back()
             ->withErrors([
                 'email' => 'Email atau password yang kamu masukkan salah.',

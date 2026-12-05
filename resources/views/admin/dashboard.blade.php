@@ -428,6 +428,21 @@
                 Kelola Galeri Foto →
             </a>
         </article>
+
+        {{-- Verifikasi Pembayaran QRIS --}}
+        <article class="card">
+            <div class="icon">📲</div>
+            <h3>Verifikasi Pembayaran QRIS</h3>
+            <p>
+                Periksa bukti pembayaran QRIS warga, terima pembayaran,
+                atau tolak pembayaran jika bukti tidak sesuai.
+            </p>
+            <a href="{{ route('admin.pembayaran-iuran.index') }}"
+            class="card-link">
+                Verifikasi Pembayaran →
+            </a>
+        </article>
+
     </section>
 </main>
 
