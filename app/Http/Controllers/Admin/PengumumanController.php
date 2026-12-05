@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Pengumuman;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PengumumanController extends Controller
 {
     public function index()
     {
-        $pengumuman = Pengumuman::latest()
-            ->paginate(10);
+        $pengumuman = Pengumuman::latest()->paginate(10);
 
         return view('admin.pengumuman.index', compact('pengumuman'));
     }
@@ -28,7 +28,13 @@ class PengumumanController extends Controller
             'isi' => ['required', 'string'],
             'tanggal' => ['required', 'date'],
             'status' => ['required', 'in:draft,published'],
+            'file_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
         ]);
+
+        if ($request->hasFile('file_pdf')) {
+            $validated['file_pdf'] = $request->file('file_pdf')
+                ->store('pengumuman', 'public');
+        }
 
         Pengumuman::create($validated);
 
@@ -49,7 +55,19 @@ class PengumumanController extends Controller
             'isi' => ['required', 'string'],
             'tanggal' => ['required', 'date'],
             'status' => ['required', 'in:draft,published'],
+            'file_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
         ]);
+
+        if ($request->hasFile('file_pdf')) {
+            $filePdfBaru = $request->file('file_pdf')
+                ->store('pengumuman', 'public');
+
+            if ($pengumuman->file_pdf) {
+                Storage::disk('public')->delete($pengumuman->file_pdf);
+            }
+
+            $validated['file_pdf'] = $filePdfBaru;
+        }
 
         $pengumuman->update($validated);
 
@@ -60,6 +78,10 @@ class PengumumanController extends Controller
 
     public function destroy(Pengumuman $pengumuman)
     {
+        if ($pengumuman->file_pdf) {
+            Storage::disk('public')->delete($pengumuman->file_pdf);
+        }
+
         $pengumuman->delete();
 
         return redirect()

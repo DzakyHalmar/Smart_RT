@@ -14,9 +14,9 @@
         </p>
 
         <div class="hero-actions">
-            <a href="{{ route('keluhan') }}" class="btn btn-primary">
-                <i class="bi bi-chat-left-text-fill"></i>
-                Ajukan Keluhan
+            <a href="{{ route('pembayaran-iuran.index') }}" class="btn btn-primary">
+                <i class="bi bi-qr-code"></i>
+                Bayar Iuran Online
             </a>
             <a href="{{ route('keuangan') }}" class="btn btn-outline">
                 <i class="bi bi-bar-chart-line-fill"></i>
@@ -27,8 +27,8 @@
 
     <div class="hero-image">
         <img
-            src="https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1200&q=85"
-            alt="Jalan lingkungan perumahan yang asri">
+            src="{{ asset('images/hero-rt.png') }}"
+            alt="Lingkungan RT 001 RW 012 Kebayoran Lama Selatan">
         <div class="image-caption">
             <i class="bi bi-geo-alt-fill"></i>
             <span>Lingkungan nyaman, warga saling peduli</span>

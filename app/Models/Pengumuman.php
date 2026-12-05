@@ -13,6 +13,7 @@ class Pengumuman extends Model
         'isi',
         'tanggal',
         'status',
+        'file_pdf',
     ];
 
     protected $casts = [
