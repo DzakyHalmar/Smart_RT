@@ -615,7 +615,7 @@
                  @forelse ($galeri as $item)
                     <div class="profil-gallery-photo">
                         <img
-                            src="{{ asset('storage/' . $item->path_file) }}"
+                            src="{{ asset($item->path_file) }}"
                             alt="Foto kegiatan RT"
                             loading="lazy"
                             style="width: 100%; height: 100%; object-fit: cover;"

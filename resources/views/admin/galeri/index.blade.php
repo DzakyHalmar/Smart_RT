@@ -6,6 +6,7 @@
 @section('content')
 <div class="container-fluid px-0">
 
+    {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
             <h1 class="mb-1">Galeri Foto</h1>
@@ -13,19 +14,25 @@
                 Tambahkan atau hapus foto kegiatan RT.
             </p>
         </div>
+
         <span class="badge text-bg-success fs-6">
             {{ $galeri->count() }} Foto
         </span>
     </div>
 
+    {{-- Notifikasi sukses --}}
     @if (session('success'))
         <div class="alert alert-success alert-dismissible fade show">
             {{ session('success') }}
-            <button type="button" class="btn-close"
-                data-bs-dismiss="alert" aria-label="Tutup"></button>
+            <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Tutup">
+            </button>
         </div>
     @endif
 
+    {{-- Notifikasi error --}}
     @if ($errors->any())
         <div class="alert alert-danger">
             <ul class="mb-0">
@@ -36,26 +43,32 @@
         </div>
     @endif
 
+    {{-- Form Upload --}}
     <div class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-body p-4">
             <h5 class="fw-bold mb-3">Tambah Foto Baru</h5>
 
             <form action="{{ route('admin.galeri.store') }}"
-                method="POST" enctype="multipart/form-data">
+                method="POST"
+                enctype="multipart/form-data">
+
                 @csrf
 
                 <div class="mb-3">
                     <label for="foto" class="form-label fw-semibold">
-                        Pilih foto
+                        Pilih Foto
                     </label>
+
                     <input type="file"
                         class="form-control"
                         id="foto"
                         name="foto"
                         accept=".jpg,.jpeg,.png,.webp"
                         required>
+
                     <small class="text-muted">
-                        Format JPG, JPEG, PNG, atau WEBP. Maksimal 5 MB.
+                        Format JPG, JPEG, PNG, atau WEBP.
+                        Ukuran maksimal 5 MB.
                     </small>
                 </div>
 
@@ -66,20 +79,29 @@
         </div>
     </div>
 
+    {{-- Daftar Foto --}}
     <h5 class="fw-bold mb-3">Foto Tersimpan</h5>
 
     <div class="row g-4">
-        @forelse ($galeri as $item)
-            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
-                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                    <img
-                        src="{{ asset('storage/' . $item->path_file) }}"
-                        alt="Foto kegiatan RT"
-                        class="w-100"
-                        style="height:220px; object-fit:cover;">
 
-                    <div class="card-body d-flex justify-content-between
-                        align-items-center gap-2">
+        @forelse ($galeri as $item)
+
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+
+                    {{-- Foto Galeri --}}
+                    <img
+                        src="{{ asset($item->path_file) }}"
+                        alt="{{ $item->nama_file }}"
+                        class="w-100"
+                        loading="lazy"
+                        style="height:220px; object-fit:cover;"
+                    >
+
+                    {{-- Informasi dan Tombol Hapus --}}
+                    <div class="card-body d-flex justify-content-between align-items-center gap-2">
+
                         <span class="small text-muted text-truncate"
                             title="{{ $item->nama_file }}">
                             {{ $item->nama_file }}
@@ -89,6 +111,7 @@
                             action="{{ route('admin.galeri.destroy', $item->id) }}"
                             method="POST"
                             onsubmit="return confirm('Yakin ingin menghapus foto ini?')">
+
                             @csrf
                             @method('DELETE')
 
@@ -97,25 +120,31 @@
                                 Hapus
                             </button>
                         </form>
+
                     </div>
                 </div>
+
             </div>
+
         @empty
+
             <div class="col-12">
                 <div class="text-center bg-white rounded-4 shadow-sm p-5">
-                    <h5 class="fw-bold">Belum ada foto</h5>
+                    <h5 class="fw-bold">Belum Ada Foto</h5>
                     <p class="text-muted mb-0">
                         Upload foto pertama untuk galeri kegiatan RT.
                     </p>
                 </div>
             </div>
+
         @endforelse
+
     </div>
 
-    <div style="margin-top:24px;">
+    {{-- Tombol Kembali --}}
+    <div class="mt-4">
         <a href="{{ route('admin.dashboard') }}"
-        style="display:inline-block;background:#166534;color:white;
-                padding:12px 18px;border-radius:8px;text-decoration:none;">
+            class="btn btn-success px-4 py-2">
             Kembali ke Dashboard
         </a>
     </div>

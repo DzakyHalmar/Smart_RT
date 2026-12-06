@@ -87,6 +87,11 @@
             box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
         }
 
+        input::placeholder {
+            color: #a0aaa4;
+            opacity: 1;
+        }
+
         .error {
             color: #b91c1c;
             background: #fef2f2;
@@ -127,12 +132,6 @@
             text-decoration: underline;
         }
 
-        @media (max-width: 480px) {
-            .login-card {
-                padding: 26px 22px;
-            }
-        }
-        
         .password-wrapper {
             position: relative;
             display: flex;
@@ -159,19 +158,28 @@
             border-radius: 5px;
         }
 
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 26px 22px;
+            }
+        }
     </style>
 </head>
+
 <body>
 
     <div class="login-card">
+
         <div class="logo">RT</div>
 
         <h1>Login Admin</h1>
+
         <p class="subtitle">
             Smart RT — Sistem Informasi dan Transparansi
             Keuangan Rukun Tetangga
         </p>
 
+        {{-- Pesan Error --}}
         @if ($errors->any())
             <div class="error">
                 @foreach ($errors->all() as $error)
@@ -183,20 +191,22 @@
         <form action="{{ route('login.process') }}" method="POST">
             @csrf
 
+            {{-- Username --}}
             <div class="form-group">
-                <label for="email">Email Admin</label>
+                <label for="email">Username</label>
+
                 <input
-                    type="email"
+                    type="text"
                     id="email"
                     name="email"
-                    value="{{ old('email') }}"
-                    placeholder="admin@smartrt.id"
-                    autocomplete="username"
+                    placeholder="username"
+                    autocomplete="off"
                     required
                     autofocus
                 >
             </div>
 
+            {{-- Password --}}
             <div class="form-group">
                 <label for="password">Password</label>
 
@@ -205,8 +215,8 @@
                         type="password"
                         id="password"
                         name="password"
-                        placeholder="Masukkan password"
-                        autocomplete="current-password"
+                        placeholder="password"
+                        autocomplete="new-password"
                         required
                     >
 
@@ -222,14 +232,17 @@
                 </div>
             </div>
 
+            {{-- Tombol Login --}}
             <button type="submit" class="btn-login">
                 Masuk ke Dashboard
             </button>
+
         </form>
 
         <a href="{{ route('home') }}" class="back-link">
             ← Kembali ke halaman utama
         </a>
+
     </div>
 
     <script>
@@ -240,14 +253,18 @@
             const isHidden = passwordInput.type === 'password';
 
             passwordInput.type = isHidden ? 'text' : 'password';
-            togglePassword.textContent = isHidden ? '🙈' : '🙉';
+
+            togglePassword.textContent = isHidden ? '🙈' : '👁';
 
             togglePassword.setAttribute(
                 'aria-label',
                 isHidden ? 'Sembunyikan password' : 'Tampilkan password'
             );
 
-            togglePassword.setAttribute('aria-pressed', String(isHidden));
+            togglePassword.setAttribute(
+                'aria-pressed',
+                String(isHidden)
+            );
         });
     </script>
 
