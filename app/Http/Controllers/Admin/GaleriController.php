@@ -30,7 +30,6 @@ class GaleriController extends Controller
         ]);
 
         $file = $request->file('foto');
-
         $folder = public_path('galeri');
 
         try {
@@ -56,7 +55,7 @@ class GaleriController extends Controller
             } catch (Throwable $e) {
                 report($e);
 
-                // Coba bersihkan file jika database gagal.
+                // Hapus file jika penyimpanan database gagal.
                 if (File::exists(public_path($path))) {
                     File::delete(public_path($path));
                 }
@@ -93,33 +92,40 @@ class GaleriController extends Controller
         ) {
             return back()->with(
                 'error',
-                'Lokasi foto tidak valid.'
+                'Lokasi foto tidak valid: ' . $path
             );
         }
 
         $filePath = public_path($path);
 
-        // Jika file masih ada, coba hapus.
-        if (File::exists($filePath)) {
-            try {
+        try {
+            // Hapus file jika masih tersedia.
+            if (File::exists($filePath)) {
                 File::delete($filePath);
-            } catch (Throwable $e) {
-                report($e);
             }
 
-            // Jangan hapus data database jika file gagal dihapus.
+            // Pastikan file berhasil dihapus.
             if (File::exists($filePath)) {
                 return back()->with(
                     'error',
-                    'Foto tidak dapat dihapus karena izin akses server. Data galeri tetap dipertahankan.'
+                    'Foto gagal dihapus. Periksa izin akses folder galeri pada server.'
                 );
             }
+
+            // Hapus data database setelah file berhasil dihapus.
+            $galeri->delete();
+
+            return redirect()
+                ->route('admin.galeri.index')
+                ->with('success', 'Foto galeri berhasil dihapus.');
+
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with(
+                'error',
+                'Terjadi kesalahan saat menghapus foto galeri.'
+            );
         }
-
-        $galeri->delete();
-
-        return redirect()
-            ->route('admin.galeri.index')
-            ->with('success', 'Foto galeri berhasil dihapus.');
     }
 }

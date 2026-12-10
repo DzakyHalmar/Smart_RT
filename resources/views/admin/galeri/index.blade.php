@@ -1,4 +1,3 @@
-
 @extends('layouts.admin')
 
 @section('title', 'Kelola Galeri Foto')
@@ -22,7 +21,7 @@
 
     {{-- Notifikasi sukses --}}
     @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}
             <button type="button"
                 class="btn-close"
@@ -33,13 +32,30 @@
     @endif
 
     {{-- Notifikasi error --}}
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ session('error') }}
+            <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Tutup">
+            </button>
+        </div>
+    @endif
+
+    {{-- Notifikasi validasi --}}
     @if ($errors->any())
-        <div class="alert alert-danger">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <ul class="mb-0">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
+            <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Tutup">
+            </button>
         </div>
     @endif
 
@@ -87,12 +103,13 @@
         @forelse ($galeri as $item)
 
             <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
-
                 <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
 
                     {{-- Foto Galeri --}}
                     <img
-                        src="{{ asset($item->path_file) }}"
+                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->exists($item->path_file)
+                            ? \Illuminate\Support\Facades\Storage::disk('public')->url($item->path_file)
+                            : asset($item->path_file) }}"
                         alt="{{ $item->nama_file }}"
                         class="w-100"
                         loading="lazy"
@@ -123,7 +140,6 @@
 
                     </div>
                 </div>
-
             </div>
 
         @empty
