@@ -5,8 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Galeri;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\File;
+use Throwable;
 
 class GaleriController extends Controller
 {
@@ -30,40 +31,49 @@ class GaleriController extends Controller
 
         $file = $request->file('foto');
 
-        // Lokasi folder penyimpanan
         $folder = public_path('galeri');
 
-        // Buat folder jika belum tersedia
-        if (!is_dir($folder)) {
-            mkdir($folder, 0755, true);
-        }
-
-        // Buat nama file unik
-        $filename = \Illuminate\Support\Str::uuid()
-            . '.' . strtolower($file->getClientOriginalExtension());
-
-        // Path relatif yang disimpan ke database
-        $path = 'galeri/' . $filename;
-
-        // Simpan foto ke public/galeri
-        $file->move($folder, $filename);
-
         try {
-
-            // Simpan informasi foto ke database
-            Galeri::create([
-                'nama_file' => $file->getClientOriginalName(),
-                'path_file' => $path,
-            ]);
-
-        } catch (\Throwable $e) {
-
-            // Hapus file jika penyimpanan database gagal
-            if (file_exists(public_path($path))) {
-                unlink(public_path($path));
+            // Pastikan folder tersedia.
+            if (!File::isDirectory($folder)) {
+                File::makeDirectory($folder, 0755, true);
             }
 
-            throw $e;
+            // Buat nama file unik.
+            $filename = Str::uuid() . '.' .
+                strtolower($file->getClientOriginalExtension());
+
+            // Simpan foto ke public/galeri.
+            $file->move($folder, $filename);
+
+            $path = 'galeri/' . $filename;
+
+            try {
+                Galeri::create([
+                    'nama_file' => $file->getClientOriginalName(),
+                    'path_file' => $path,
+                ]);
+            } catch (Throwable $e) {
+                report($e);
+
+                // Coba bersihkan file jika database gagal.
+                if (File::exists(public_path($path))) {
+                    File::delete(public_path($path));
+                }
+
+                return back()->with(
+                    'error',
+                    'Foto tersimpan, tetapi data database gagal disimpan.'
+                );
+            }
+
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with(
+                'error',
+                'Upload foto gagal. Periksa izin folder public/galeri pada server.'
+            );
         }
 
         return redirect()
@@ -73,20 +83,43 @@ class GaleriController extends Controller
 
     public function destroy(Galeri $galeri)
     {
-        // Ambil lokasi file
-        $filePath = public_path($galeri->path_file);
+        $path = $galeri->path_file;
 
-        // Hapus file foto jika tersedia
-        if (is_file($filePath)) {
-            unlink($filePath);
+        // Validasi lokasi file.
+        if (
+            !is_string($path) ||
+            !Str::startsWith($path, 'galeri/') ||
+            str_contains($path, '..')
+        ) {
+            return back()->with(
+                'error',
+                'Lokasi foto tidak valid.'
+            );
         }
 
-        // Hapus data dari database
+        $filePath = public_path($path);
+
+        // Jika file masih ada, coba hapus.
+        if (File::exists($filePath)) {
+            try {
+                File::delete($filePath);
+            } catch (Throwable $e) {
+                report($e);
+            }
+
+            // Jangan hapus data database jika file gagal dihapus.
+            if (File::exists($filePath)) {
+                return back()->with(
+                    'error',
+                    'Foto tidak dapat dihapus karena izin akses server. Data galeri tetap dipertahankan.'
+                );
+            }
+        }
+
         $galeri->delete();
 
         return redirect()
             ->route('admin.galeri.index')
             ->with('success', 'Foto galeri berhasil dihapus.');
     }
-
 }
