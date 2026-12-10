@@ -80,6 +80,7 @@ class GaleriController extends Controller
             ->with('success', 'Foto galeri berhasil ditambahkan.');
     }
 
+    
     public function destroy(Galeri $galeri)
     {
         $path = $galeri->path_file;
@@ -92,28 +93,31 @@ class GaleriController extends Controller
         ) {
             return back()->with(
                 'error',
-                'Lokasi foto tidak valid: ' . $path
+                'Lokasi foto tidak valid.'
             );
         }
 
         $filePath = public_path($path);
+        $fileDeleted = true;
 
         try {
-            // Hapus file jika masih tersedia.
+            // Coba hapus file fisik terlebih dahulu.
             if (File::exists($filePath)) {
-                File::delete($filePath);
+                $fileDeleted = File::delete($filePath);
             }
 
-            // Pastikan file berhasil dihapus.
-            if (File::exists($filePath)) {
-                return back()->with(
-                    'error',
-                    'Foto gagal dihapus. Periksa izin akses folder galeri pada server.'
-                );
-            }
-
-            // Hapus data database setelah file berhasil dihapus.
+            // Hapus data galeri dari database.
+            // Foto akan hilang dari halaman Galeri dan Profil RT.
             $galeri->delete();
+
+            if (!$fileDeleted || File::exists($filePath)) {
+                return redirect()
+                    ->route('admin.galeri.index')
+                    ->with(
+                        'success',
+                        'Foto berhasil dihapus dari galeri. Namun, file fisik masih tersimpan di server.'
+                    );
+            }
 
             return redirect()
                 ->route('admin.galeri.index')
@@ -124,7 +128,7 @@ class GaleriController extends Controller
 
             return back()->with(
                 'error',
-                'Terjadi kesalahan saat menghapus foto galeri.'
+                'Terjadi kesalahan saat menghapus data galeri.'
             );
         }
     }
