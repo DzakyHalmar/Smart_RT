@@ -214,6 +214,19 @@
         color: #116b52;
     }
 
+    .btn-download-qris {
+        background-color: #168568;
+        color: #fff;
+        border: 1px solid #168568;
+        transition: .2s ease;
+    }
+
+    .btn-download-qris:hover {
+        background-color: #126b55;
+        border-color: #126b55;
+        color: #fff;
+    }
+
     @media(max-width: 600px) {
         .qris-heading h1 {
             font-size: 25px;
@@ -486,6 +499,15 @@
                     alt="QRIS GoPay RT"
                     class="qris-image"
                 >
+
+                <div class="btn btn-download-qris px-4 py-2 rounded-3">
+                    <a href="{{ asset('images/qris-gopay.jpeg') }}"
+                        download="QRIS-Gopay-SmartRT.jpeg"
+                        class="btn btn-success px-4 py-2 rounded-3">
+                        <i class="bi bi-download me-2"></i>
+                        Download QRIS
+                    </a>
+                </div>
 
                 <p class="qris-caption">
                     Pastikan nominal pembayaran sesuai dengan jumlah iuran.
