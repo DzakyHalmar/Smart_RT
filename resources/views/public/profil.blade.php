@@ -575,7 +575,7 @@
                 </h1>
 
                 <p>
-                    Selamat datang di halaman Profil RT 01 / RW 01.
+                    Selamat datang di halaman Profil RT 001 / RW 012.
                     Bersama membangun lingkungan yang aman, nyaman,
                     harmonis, dan mengutamakan pelayanan serta keterbukaan
                     informasi bagi seluruh warga.
