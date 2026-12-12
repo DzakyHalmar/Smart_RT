@@ -378,8 +378,7 @@
             <div class="icon">📊</div>
             <h3>Keuangan RT</h3>
             <p>
-                Pantau total iuran, pembayaran lunas,
-                pengeluaran, dan saldo kas RT.
+                Pantau total pemasukan, total pengeluaran, dan saldo kas RT.
             </p>
             <a href="{{ route('admin.keuangan') }}" class="card-link">
                 Lihat Rekap Keuangan →

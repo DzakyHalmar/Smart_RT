@@ -4,27 +4,26 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Iuran;
-use Illuminate\Http\Request;
+use App\Models\Pengeluaran;
 
 class KeuanganController extends Controller
 {
     public function index()
     {
-        $totalIuran = Iuran::sum('nominal');
-
-        $totalLunas = Iuran::where('status', 'lunas')
+        // Total pemasukan dari iuran yang sudah lunas
+        $totalPemasukan = Iuran::where('status', 'lunas')
             ->sum('nominal');
 
-        $totalBelumBayar = Iuran::where('status', 'belum_bayar')
-            ->sum('nominal');
+        // Total seluruh pengeluaran RT
+        $totalPengeluaran = Pengeluaran::sum('nominal');
 
-        $jumlahTransaksi = Iuran::count();
+        // Saldo kas merupakan pemasukan dikurangi pengeluaran
+        $saldoKas = $totalPemasukan - $totalPengeluaran;
 
         return view('admin.keuangan.index', compact(
-            'totalIuran',
-            'totalLunas',
-            'totalBelumBayar',
-            'jumlahTransaksi'
+            'totalPemasukan',
+            'totalPengeluaran',
+            'saldoKas'
         ));
-    }    
+    }
 }
