@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('no_kk', 16)->nullable()->after('warga_id');
         });
 
-        // Hubungkan catatan iuran lama dengan nomor KK warga.
+        // Hubungkan catatan iuran dengan nomor KK warga.
         DB::statement("
             UPDATE iuran
             INNER JOIN warga ON iuran.warga_id = warga.id
@@ -22,8 +22,13 @@ return new class extends Migration
         ");
 
         Schema::table('iuran', function (Blueprint $table) {
+            // Buat index khusus agar foreign key tetap terlindungi.
+            $table->index('warga_id', 'iuran_warga_id_index');
+
+            // Hapus unique index lama.
             $table->dropUnique('iuran_warga_tahun_bulan_unique');
 
+            // Buat unique index berdasarkan nomor KK.
             $table->unique(
                 ['no_kk', 'tahun', 'bulan'],
                 'iuran_no_kk_tahun_bulan_unique'
@@ -36,10 +41,14 @@ return new class extends Migration
         Schema::table('iuran', function (Blueprint $table) {
             $table->dropUnique('iuran_no_kk_tahun_bulan_unique');
 
+            // Kembalikan unique index lama.
             $table->unique(
                 ['warga_id', 'tahun', 'bulan'],
                 'iuran_warga_tahun_bulan_unique'
             );
+
+            // Index khusus tidak lagi diperlukan.
+            $table->dropIndex('iuran_warga_id_index');
 
             $table->dropColumn('no_kk');
         });

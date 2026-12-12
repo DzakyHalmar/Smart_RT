@@ -278,6 +278,7 @@ class IuranController extends Controller
         return view('admin.iuran.transaksi-lain-create', compact('warga'));
     }
 
+    
     public function storeTransaksiLain(Request $request)
     {
         $validated = $request->validate([
@@ -294,6 +295,9 @@ class IuranController extends Controller
             ]);
         }
 
+        // Pastikan transaksi lain boleh tanpa warga.
+        $validated['warga_id'] = $validated['warga_id'] ?? null;
+
         // Transaksi lain tidak menggunakan bulan/tahun kartu iuran.
         $validated['bulan'] = null;
         $validated['tahun'] = null;
@@ -304,6 +308,7 @@ class IuranController extends Controller
             ->route('admin.transaksi-lain.index')
             ->with('success', 'Transaksi lain berhasil ditambahkan.');
     }
+
 
     public function editTransaksiLain(Iuran $iuran)
     {
@@ -317,6 +322,7 @@ class IuranController extends Controller
         return view('admin.iuran.transaksi-lain-edit', compact('iuran', 'warga'));
     }
 
+    
     public function updateTransaksiLain(Request $request, Iuran $iuran)
     {
         abort_if(
@@ -338,6 +344,7 @@ class IuranController extends Controller
             ]);
         }
 
+        $validated['warga_id'] = $validated['warga_id'] ?? null;
         $validated['bulan'] = null;
         $validated['tahun'] = null;
 
@@ -347,6 +354,7 @@ class IuranController extends Controller
             ->route('admin.transaksi-lain.index')
             ->with('success', 'Transaksi lain berhasil diperbarui.');
     }
+
 
     public function destroyTransaksiLain(Iuran $iuran)
     {
